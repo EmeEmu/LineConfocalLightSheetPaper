@@ -1,3 +1,9 @@
+# exclude large data from normal git handling
+*.h5
+*.zarr
+
+
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

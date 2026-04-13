@@ -326,6 +326,59 @@ def apply_rigid_drift_multi(
     return out
 
 
+def apply_rigid_drift_single(
+    img: np.ndarray,
+    drift: np.ndarray,
+    order: int = 1,
+    cval: float = 0.0,
+) -> np.ndarray:
+    """
+    Apply rigid translational drift correction to a single frame.
+
+    Parameters
+    ----------
+    img : np.ndarray
+        Array of shape ``(height, width)``.
+        The image to be drift corrected.
+    drift : np.ndarray
+        Drift array of shape ``(2)``.
+        The shift to apply to the image.
+    order : int, default=1
+        Interpolation order passed to ``scipy.ndimage.shift``.
+        ``order=1`` is usually a good default.
+    cval : float, default=0.0
+        Fill value used for pixels outside the image after shifting.
+    output_dtype : np.dtype or None, default=None
+        Output dtype. If ``None``, ``np.float32`` is used.
+
+    Returns
+    -------
+    np.ndarray
+        Corrected image of shape ``(height, width)``.
+
+    Notes
+    -----
+    - Borders are zero-filled (or filled with ``cval``), not wrapped around.
+    """
+    img = np.asarray(img)
+    drift = np.asarray(drift, dtype=np.float32)
+
+    if img.ndim != 2:
+        raise ValueError(f"`img` must have shape (height, width), got {img.shape}.")
+
+    if drift.shape != (2,):
+        raise ValueError(f"`drift` must have shape {(2)}, got {drift.shape}.")
+
+    return ndi_shift(
+        img,
+        shift=(float(drift[0]), float(drift[1])),
+        order=order,
+        mode="constant",
+        cval=cval,
+        prefilter=(order > 1),
+    )
+
+
 def _allocate_like(
     shape: tuple[int, ...],
     dtype: np.dtype,

@@ -42,9 +42,13 @@ class DoubleCam_Registration:
         self,
         frameGrabber: Callable[[int], tuple[np.ndarray, np.ndarray]],
         mirroraxis: int | None = 1,
+        transform: None | ants.core.ants_transform.ANTsTransform = None,
     ) -> None:
         self._grabber = frameGrabber
         self._reflect_axis = mirroraxis
+
+        if transform is not None:
+            self._transform = transform
 
     def register_frame(self, i: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """
@@ -234,10 +238,12 @@ class DoubleCam_Registration:
         If ``mirroraxis`` was provided at initialization, reflection is applied
         before the cached transform is used.
         """
-        if self._reflect_axis is not None:
-            moving = ants.reflect_image(moving, axis=self._reflect_axis)
-
-        return self._transform.apply_to_image(moving, fixed)
+        return apply_ants_transform(
+            self._transform,
+            fixed,
+            moving,
+            self._reflect_axis,
+        )
 
     def _allocate_output(
         self,
@@ -283,3 +289,40 @@ class DoubleCam_Registration:
             mode=memmap_mode,
             shape=shape,
         )
+
+
+def apply_ants_transform(
+    transform: ants.core.ants_transform.ANTsTransform,
+    fixed: ants.ANTsImage,
+    moving: ants.ANTsImage,
+    mirroraxis: int | None,
+) -> ants.ANTsImage:
+    """
+    Apply the cached transform to a moving image.
+
+    Parameters
+    ----------
+    transform : ants.core.ants_transform.ANTsTransform
+        2D affine ANTs transform.
+    fixed : ants.ANTsImage
+        Fixed reference image defining the output space.
+    moving : ants.ANTsImage
+        Moving image to transform.
+    mirroraxis : int or None, default=1
+        Axis used to reflect the moving image before registration and before
+        transform application. Set to ``None`` to disable reflection.
+
+    Returns
+    -------
+    ants.ANTsImage
+        Registered moving image in the fixed-image space.
+
+    Notes
+    -----
+    If ``mirroraxis`` was provided at initialization, reflection is applied
+    before the cached transform is used.
+    """
+    if mirroraxis is not None:
+        moving = ants.reflect_image(moving, axis=mirroraxis)
+
+    return transform.apply_to_image(moving, fixed)
