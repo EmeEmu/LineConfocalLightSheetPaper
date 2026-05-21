@@ -1,10 +1,10 @@
 # from .drift_correction import estimate_rigid_drift
 from . import drift_correction, io, spatial_deconvolution
+from .brain_contour import shrink_wrap_contour
 from .framegrabbers import DcimgFrameGrabber, DoubleGrabber
 from .registration import DoubleCam_Registration, apply_ants_transform
 from .stim import parse_stytra_logs
-from .zarr_handling import (
-    create_doublecam_zarr,
-    run_tasks_with_zarr_progress,
-    worker_doublecam,
-)
+from .utils import (add_rectangle_rois_per_layer,
+                    rectangle_roi_slices_from_layer)
+from .zarr_handling import (create_doublecam_zarr,
+                            run_tasks_with_zarr_progress, worker_doublecam)
