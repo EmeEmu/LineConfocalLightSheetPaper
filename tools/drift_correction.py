@@ -275,8 +275,7 @@ def apply_rigid_drift_multi(
     - This function processes frames one at a time, which keeps RAM use low.
     - The same drift trace is applied to all videos.
     - Borders are zero-filled (or filled with ``cval``), not wrapped around.
-    - The function assumes the last two axes are spatial axes, so it works
-      with the convention used earlier where drift is applied as ``(dy, dx)``.
+    - The function assumes the last two axes are spatial axes.
     """
     vids = np.asarray(vids)
     drift = np.asarray(drift, dtype=np.float32)
