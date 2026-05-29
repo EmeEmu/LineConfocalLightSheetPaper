@@ -72,6 +72,8 @@ class FrameGrabber(ABC):
         Number of z-planes per time cycle.
     idx_offset : int, default=0
         Retrieval-time frame offset used to align multiple recordings.
+    mirroraxis : int or None, default=1
+        Axis used to reflect images. Set to ``None`` to disable reflection.
 
     Attributes
     ----------
@@ -85,12 +87,18 @@ class FrameGrabber(ABC):
         Numpy dtype of the image frames.
     """
 
-    def __init__(self, nLayers: int = 25, idx_offset: int = 0) -> None:
+    def __init__(
+        self,
+        nLayers: int = 25,
+        idx_offset: int = 0,
+        mirroraxis: int | None = None,
+    ) -> None:
         if nLayers <= 0:
             raise ValueError("nLayers must be a positive integer.")
 
         self.nLayers = int(nLayers)
         self._offset = int(idx_offset)
+        self._reflect_axis = mirroraxis
 
         self._fNumber = 0
         self.nCycles = 0
@@ -434,6 +442,8 @@ class DcimgFrameGrabber(FrameGrabber):
         Expected file extension. Stored for bookkeeping.
     idx_offset : int, default=0
         Retrieval-time frame offset used for alignment with another recording.
+    mirroraxis : int or None, default=1
+        Axis used to reflect images. Set to ``None`` to disable reflection.
     """
 
     def __init__(
@@ -442,8 +452,9 @@ class DcimgFrameGrabber(FrameGrabber):
         nLayers: int = 25,
         fileext: str = ".dcimg",
         idx_offset: int = 0,
+        mirroraxis: int | None = None,
     ) -> None:
-        super().__init__(nLayers=nLayers, idx_offset=idx_offset)
+        super().__init__(nLayers=nLayers, idx_offset=idx_offset, mirroraxis=mirroraxis)
 
         self._inpath = Path(inpath)
         self._fileext = fileext
@@ -480,7 +491,12 @@ class DcimgFrameGrabber(FrameGrabber):
         np.ndarray
             2D image frame.
         """
-        return self._f[source_idx, :, :]
+        if self._reflect_axis is None:
+            return self._f[source_idx, :, :]
+        elif self._reflect_axis == 0:
+            return self._f[source_idx, ::-1, :]
+        elif self._reflect_axis == 1:
+            return self._f[source_idx, :, ::-1]
 
 
 class TiffFrameGrabber(FrameGrabber):
@@ -606,6 +622,112 @@ class DoubleGrabber:
         return (
             self.grabber1.load_img_by_zt(z, t),
             self.grabber2.load_img_by_zt(z, t),
+        )
+
+    def load_layer(
+        self,
+        z: int,
+        cycles: Iterable[int] | None = None,
+        use_memmap: bool = False,
+        memmap_path: str | Path | None = None,
+        memmap_mode: str = "w+",
+    ) -> np.ndarray:
+        """
+        Load both z-layer across a selected set of time cycles.
+
+        Parameters
+        ----------
+        z : int
+            Zero-based z-layer index.
+        cycles : iterable of int or None, default=None
+            Time-cycle indices to load. If ``None``, all cycles are loaded.
+            The returned array preserves the order of the provided iterable.
+        use_memmap : bool, default=False
+            If ``True``, allocate the output as a ``numpy.memmap`` instead of an
+            in-memory ndarray.
+        memmap_path : str or Path or None, default=None
+            Path to the memmap backing file. Required when
+            ``use_memmap=True``.
+        memmap_mode : str, default="w+"
+            File mode passed to ``numpy.memmap``.
+
+        Returns
+        -------
+        np.ndarray
+            Array of shape ``(len(cycles), height, width)``. If
+            ``use_memmap=True``, the returned object is a ``numpy.memmap``.
+        np.ndarray
+            Array of shape ``(len(cycles), height, width)``. If
+            ``use_memmap=True``, the returned object is a ``numpy.memmap``.
+        """
+        return (
+            self.grabber1.load_layer(
+                z,
+                cycles,
+                use_memmap,
+                memmap_path,
+                memmap_mode,
+            ),
+            self.grabber2.load_layer(
+                z,
+                cycles,
+                use_memmap,
+                memmap_path,
+                memmap_mode,
+            ),
+        )
+
+    def load_cycle(
+        self,
+        t: int,
+        z_layers: Iterable[int] | None = None,
+        use_memmap: bool = False,
+        memmap_path: str | Path | None = None,
+        memmap_mode: str = "w+",
+    ) -> np.ndarray:
+        """
+        Load both time cycle across a selected set of z-layers.
+
+        Parameters
+        ----------
+        t : int
+            Zero-based time-cycle index.
+        z_layers : iterable of int or None, default=None
+            Z-layer indices to load. If ``None``, all z-layers are loaded.
+            The returned array preserves the order of the provided iterable.
+        use_memmap : bool, default=False
+            If ``True``, allocate the output as a ``numpy.memmap`` instead of an
+            in-memory ndarray.
+        memmap_path : str or Path or None, default=None
+            Path to the memmap backing file. Required when
+            ``use_memmap=True``.
+        memmap_mode : str, default="w+"
+            File mode passed to ``numpy.memmap``.
+
+        Returns
+        -------
+        np.ndarray
+            Array of shape ``(len(z_layers), height, width)``. If
+            ``use_memmap=True``, the returned object is a ``numpy.memmap``.
+        np.ndarray
+            Array of shape ``(len(z_layers), height, width)``. If
+            ``use_memmap=True``, the returned object is a ``numpy.memmap``.
+        """
+        return (
+            self.grabber1.load_cycle(
+                t,
+                z_layers,
+                use_memmap,
+                memmap_path,
+                memmap_mode,
+            ),
+            self.grabber2.load_cycle(
+                t,
+                z_layers,
+                use_memmap,
+                memmap_path,
+                memmap_mode,
+            ),
         )
 
     def get_minigrabber_t(

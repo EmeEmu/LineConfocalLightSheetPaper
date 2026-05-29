@@ -371,12 +371,12 @@ def _write_leaf_to_group(
         return
 
     if isinstance(value, np.ndarray):
-        if value.dtype.kind in {"U", "O"}:
-            if value.dtype.kind == "U":
-                dt = h5py.string_dtype(encoding="utf-8")
-                group.create_dataset(key, data=value.astype(object), dtype=dt)
-                return
-            raise TypeError(f"Cannot store object array at '{group.name}/{key}'.")
+        # if value.dtype.kind in {"U", "O"}:
+        #     if value.dtype.kind == "U":
+        #     dt = h5py.string_dtype(encoding="utf-8")
+        #     group.create_dataset(key, data=value.astype(object), dtype=dt)
+        #     return
+        # raise TypeError(f"Cannot store object array at '{group.name}/{key}'.")
         group.create_dataset(key, data=value)
         return
 
