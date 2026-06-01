@@ -29,3 +29,127 @@ DoubleCamLCLS_2026-04-08_Run02_LorainePlumel:
       cam1_delay: 3.9
       cam1_offset: -1
       mirror_axis: 1
+DoubleCamLCLS_2026-04-08_Run03_LorainePlumel:
+  run_info:
+    fish: Loraine Plumel
+    age: 6
+    exptype: DoubleCamLCLS
+    date: '2026-04-08'
+    run: 3
+    note: control LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run03/10min_OMR_protocol/260408_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 40.21
+    cycletime: 0.6217
+    duration: 10.5697
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run03/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 50
+      exp: 0.5
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-08/Run03.dcimg
+      mode: External Light Sheet
+      exp: 17
+      cam1_delay: 3.9
+      cam1_offset: -1
+      mirror_axis: 1
+DoubleCamLCLS_2026-04-08_Run04_LorainePlumel:
+  run_info:
+    fish: Loraine Plumel
+    age: 6
+    exptype: DoubleCamLCLS
+    date: '2026-04-08'
+    run: 4
+    note: control LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run04/10min_OMR_protocol/260408_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 39.42
+    cycletime: 0.6342
+    duration: 10.7823
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run04/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 100
+      exp: 1.0
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-08/Run04.dcimg
+      mode: External Light Sheet
+      exp: 17
+      cam1_delay: 3.9
+      cam1_offset: -1
+      mirror_axis: 1
+DoubleCamLCLS_2026-04-08_Run05_LorainePlumel:
+  run_info:
+    fish: Loraine Plumel
+    age: 6
+    exptype: DoubleCamLCLS
+    date: '2026-04-08'
+    run: 5
+    note: control LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run05/10min_OMR_protocol/260408_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 29.1
+    cycletime: 0.8592
+    duration: 14.6073
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run05/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 1000
+      exp: 10.0
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-08/Run05.dcimg
+      mode: External Light Sheet
+      exp: 24
+      cam1_delay: 4.7
+      cam1_offset: -1
+      mirror_axis: 1
+DoubleCamLCLS_2026-04-08_Run01_LorainePlumel:
+  run_info:
+    fish: Loraine Plumel
+    age: 6
+    exptype: DoubleCamLCLS
+    date: '2026-04-08'
+    run: 1
+    note: control LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run01/10min_OMR_protocol/260408_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 40.75
+    cycletime: 0.6125
+    duration: 10.4125
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run01/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 5
+      exp: 0.05
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-08/Run01.dcimg
+      mode: External Light Sheet
+      exp: 15.1
+      cam1_delay: 3.9
+      cam1_offset: -1
+      mirror_axis: 1
