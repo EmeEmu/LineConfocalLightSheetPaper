@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import ants
@@ -579,3 +580,12 @@ def _read_hdf5_dataset_object(
         return None
 
     return value
+
+
+def dict_to_namespace(d):
+    return SimpleNamespace(
+        **{
+            key: dict_to_namespace(value) if isinstance(value, dict) else value
+            for key, value in d.items()
+        }
+    )
