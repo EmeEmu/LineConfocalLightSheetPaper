@@ -153,3 +153,127 @@ DoubleCamLCLS_2026-04-08_Run01_LorainePlumel:
       cam1_delay: 3.9
       cam1_offset: -1
       mirror_axis: 1
+DoubleCamLCLS_2026-04-08_Run01_JackPlumel:
+  run_info:
+    fish: Jack Plumel
+    age: 6
+    exptype: DoubleCamLCLS
+    date: '2026-04-08'
+    run: 1
+    note: control LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run10/10min_OMR_protocol/260408_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 40.75
+    cycletime: 0.6125
+    duration: 10.4125
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run10/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 5
+      exp: 0.05
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-08/Run10.dcimg
+      mode: External Light Sheet
+      exp: 15.1
+      cam1_delay: 3.9
+      cam1_offset: -1
+      mirror_axis: 1
+DoubleCamLCLS_2026-04-08_Run02_JackPlumel:
+  run_info:
+    fish: Jack Plumel
+    age: 6
+    exptype: DoubleCamLCLS
+    date: '2026-04-08'
+    run: 2
+    note: control LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run09/10min_OMR_protocol/260408_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 40.7
+    cycletime: 0.6137
+    duration: 10.4338
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run09/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 10
+      exp: 0.1
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-08/Run09.dcimg
+      mode: External Light Sheet
+      exp: 15.1
+      cam1_delay: 3.9
+      cam1_offset: -1
+      mirror_axis: 1
+DoubleCamLCLS_2026-04-08_Run03_JackPlumel:
+  run_info:
+    fish: Jack Plumel
+    age: 6
+    exptype: DoubleCamLCLS
+    date: '2026-04-08'
+    run: 3
+    note: control LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run08/10min_OMR_protocol/260408_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 40.21
+    cycletime: 0.6217
+    duration: 10.5697
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run08/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 50
+      exp: 0.5
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-08/Run08.dcimg
+      mode: External Light Sheet
+      exp: 17.0
+      cam1_delay: 3.9
+      cam1_offset: -1
+      mirror_axis: 1
+DoubleCamLCLS_2026-04-08_Run05_JackPlumel:
+  run_info:
+    fish: Jack Plumel
+    age: 6
+    exptype: DoubleCamLCLS
+    date: '2026-04-08'
+    run: 5
+    note: control LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run06/10min_OMR_protocol/260408_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 18500
+    Nlayers: 25
+    Ncycles: 740
+    aquisitionfreq: 29.1
+    cycletime: 0.8592
+    duration: 10.596
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-08/Run06/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 1000
+      exp: 10
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-08/Run06.dcimg
+      mode: External Light Sheet
+      exp: 24.0
+      cam1_delay: 4.7
+      cam1_offset: -1
+      mirror_axis: 1

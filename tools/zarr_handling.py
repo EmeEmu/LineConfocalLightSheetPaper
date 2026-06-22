@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import math
 import time
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
 import ants
 import numpy as np
 import zarr
+from skimage.transform import downscale_local_mean
 from tqdm import tqdm
 from zarr.codecs import BloscCodec, BloscShuffle
 
@@ -209,3 +212,356 @@ def worker_doublecam(params):
             img=img2_mapped,
             drift=drift[t],
         )
+
+
+@dataclass(frozen=True)
+class DownscaleTask:
+    src_path: str
+    dst_path: str
+    factor: int
+    channel: int
+    out_layer: int
+    src_layer: int
+    out_t0: int
+    out_t1: int
+    src_timepoints: tuple[int, ...]
+    out_x0: int
+    out_x1: int
+    out_y0: int
+    out_y1: int
+    roi_x0: int
+    roi_x1: int
+    roi_y0: int
+    roi_y1: int
+    out_dtype: str
+    cval: float
+
+
+def _normalize_indices(
+    sel: None | slice | range | Sequence[int] | np.ndarray,
+    n: int,
+    name: str,
+) -> tuple[int, ...]:
+    if sel is None:
+        return tuple(range(n))
+
+    if isinstance(sel, slice):
+        return tuple(range(*sel.indices(n)))
+
+    if isinstance(sel, range):
+        idx = tuple(sel)
+    else:
+        idx = tuple(int(i) for i in sel)
+
+    normalized = []
+    for i in idx:
+        if i < 0:
+            i += n
+        if i < 0 or i >= n:
+            raise IndexError(f"{name} index {i} is out of bounds for size {n}.")
+        normalized.append(i)
+
+    return tuple(normalized)
+
+
+def _normalize_roi(
+    roi: None | tuple[int, int, int, int] | tuple[slice, slice],
+    x_size: int,
+    y_size: int,
+) -> tuple[int, int, int, int]:
+    """
+    Returns x0, x1, y0, y1, using half-open bounds.
+    Accepts either:
+      - None
+      - (x0, x1, y0, y1)
+      - (slice(x0, x1), slice(y0, y1))
+    """
+    if roi is None:
+        return 0, x_size, 0, y_size
+
+    if len(roi) == 2 and all(isinstance(r, slice) for r in roi):
+        xs, ys = roi
+        x0, x1, xstep = xs.indices(x_size)
+        y0, y1, ystep = ys.indices(y_size)
+
+        if xstep != 1 or ystep != 1:
+            raise ValueError("ROI slices must have step=1.")
+
+        return x0, x1, y0, y1
+
+    if len(roi) == 4:
+        x0, x1, y0, y1 = map(int, roi)
+        if x0 < 0:
+            x0 += x_size
+        if x1 < 0:
+            x1 += x_size
+        if y0 < 0:
+            y0 += y_size
+        if y1 < 0:
+            y1 += y_size
+        return x0, x1, y0, y1
+
+    raise ValueError("roi must be None, (x0, x1, y0, y1), or (x_slice, y_slice).")
+
+
+def _get_zarr_compressors(src: zarr.Array):
+    """
+    Zarr v3 uses `compressors`; older arrays may expose only `compressor`.
+    """
+    if hasattr(src, "compressors"):
+        return src.compressors
+    return getattr(src, "compressor", None)
+
+
+def _cast_downscaled_block(block: np.ndarray, out_dtype: np.dtype) -> np.ndarray:
+    """
+    downscale_local_mean returns means, often floating-point.
+    For integer output, round to nearest integer and clip.
+    """
+    out_dtype = np.dtype(out_dtype)
+
+    if np.issubdtype(out_dtype, np.integer):
+        info = np.iinfo(out_dtype)
+        block = np.rint(block)
+        block = np.clip(block, info.min, info.max)
+
+    return block.astype(out_dtype, copy=False)
+
+
+def _iter_chunks(n: int, chunk: int) -> Iterable[tuple[int, int]]:
+    for start in range(0, n, chunk):
+        yield start, min(start + chunk, n)
+
+
+def _downscale_worker(task: DownscaleTask) -> tuple[int, int, int, int, int]:
+    src = zarr.open_array(task.src_path, mode="r")
+    dst = zarr.open_array(task.dst_path, mode="r+")
+
+    out_t_len = task.out_t1 - task.out_t0
+    out_x_len = task.out_x1 - task.out_x0
+    out_y_len = task.out_y1 - task.out_y0
+
+    # Map output block coordinates back to ROI-relative input coordinates.
+    # The final block may be smaller than factor * output_size; downscale_local_mean
+    # will pad it with cval internally.
+    in_x0 = task.roi_x0 + task.out_x0 * task.factor
+    in_x1 = min(task.roi_x0 + task.out_x1 * task.factor, task.roi_x1)
+
+    in_y0 = task.roi_y0 + task.out_y0 * task.factor
+    in_y1 = min(task.roi_y0 + task.out_y1 * task.factor, task.roi_y1)
+
+    src_ts = task.src_timepoints[task.out_t0 : task.out_t1]
+
+    if len(src_ts) > 0 and src_ts == tuple(range(src_ts[0], src_ts[0] + len(src_ts))):
+        block = src[
+            task.channel,
+            task.src_layer,
+            src_ts[0] : src_ts[-1] + 1,
+            in_x0:in_x1,
+            in_y0:in_y1,
+        ]
+    else:
+        block = np.stack(
+            [
+                src[
+                    task.channel,
+                    task.src_layer,
+                    int(t),
+                    in_x0:in_x1,
+                    in_y0:in_y1,
+                ]
+                for t in src_ts
+            ],
+            axis=0,
+        )
+
+    down = downscale_local_mean(
+        block,
+        factors=(1, task.factor, task.factor),
+        cval=task.cval,
+    )
+
+    expected = (out_t_len, out_x_len, out_y_len)
+    if down.shape != expected:
+        raise RuntimeError(f"Expected downscaled shape {expected}, got {down.shape}.")
+
+    down = _cast_downscaled_block(down, np.dtype(task.out_dtype))
+
+    dst[
+        task.channel,
+        task.out_layer,
+        task.out_t0 : task.out_t1,
+        task.out_x0 : task.out_x1,
+        task.out_y0 : task.out_y1,
+    ] = down
+
+    return (
+        task.channel,
+        task.out_layer,
+        task.out_t0,
+        task.out_x0,
+        task.out_y0,
+    )
+
+
+def downscale_zarr_local_mean(
+    src_zarr_path: str | Path,
+    dst_zarr_path: str | Path,
+    factor: int,
+    *,
+    layers: None | slice | range | Sequence[int] | np.ndarray = None,
+    timepoints: None | slice | range | Sequence[int] | np.ndarray = None,
+    roi: None | tuple[int, int, int, int] | tuple[slice, slice] = None,
+    cval: float = 0,
+    overwrite: bool = False,
+    out_dtype: str | np.dtype | None = None,
+    max_workers: int | None = None,
+    poll_interval: float = 0.5,
+    desc: str = "Downscaling zarr",
+) -> zarr.Array:
+    """
+    Downscale a 5D Zarr array shaped (channel, layer, time, width, height)
+    along the last two dimensions using skimage.transform.downscale_local_mean.
+
+    Parameters
+    ----------
+    src_zarr_path:
+        Input Zarr array path.
+    dst_zarr_path:
+        Output Zarr array path.
+    factor:
+        Integer downscaling factor applied to width and height.
+    layers:
+        Optional layer selection. May be None, slice, range, or sequence of ints.
+        Output layer axis is compacted to len(layers).
+    timepoints:
+        Optional time selection. May be None, slice, range, or sequence of ints.
+        Output time axis is compacted to len(timepoints).
+    roi:
+        Optional ROI on width/height. Either:
+          - (x0, x1, y0, y1), half-open bounds
+          - (slice(x0, x1), slice(y0, y1))
+    overwrite:
+        Whether to overwrite output Zarr.
+    out_dtype:
+        Output dtype. Defaults to input dtype. Use e.g. "float32" if you want
+        to preserve fractional local means.
+    max_workers:
+        ProcessPoolExecutor worker count, passed to your progress runner.
+    poll_interval:
+        Progress polling interval.
+    desc:
+        tqdm description.
+
+    Returns
+    -------
+    zarr.Array
+        The created and populated output array.
+    """
+    src_zarr_path = str(src_zarr_path)
+    dst_zarr_path = str(dst_zarr_path)
+
+    if factor <= 0:
+        raise ValueError("factor must be a positive integer.")
+
+    src = zarr.open_array(src_zarr_path, mode="r")
+
+    if len(src.shape) != 5:
+        raise ValueError(
+            f"Expected input shape (channel, layer, time, width, height), "
+            f"got {src.shape}."
+        )
+
+    c, z, t, x, y = map(int, src.shape)
+    src_chunks = tuple(map(int, src.chunks))
+
+    layer_idx = _normalize_indices(layers, z, "layer")
+    time_idx = _normalize_indices(timepoints, t, "timepoint")
+
+    x0, x1, y0, y1 = _normalize_roi(roi, x, y)
+
+    if not (0 <= x0 < x1 <= x and 0 <= y0 < y1 <= y):
+        raise ValueError(f"Invalid ROI {(x0, x1, y0, y1)} for spatial shape {(x, y)}.")
+
+    roi_x = x1 - x0
+    roi_y = y1 - y0
+
+    out_x = math.ceil(roi_x / factor)
+    out_y = math.ceil(roi_y / factor)
+
+    out_shape = (
+        c,
+        len(layer_idx),
+        len(time_idx),
+        out_x,
+        out_y,
+    )
+
+    if out_dtype is None:
+        out_dtype = src.dtype
+    out_dtype = np.dtype(out_dtype)
+
+    # Adapt source chunking. For your current chunks
+    # (1, 1, 10, width, height), this becomes
+    # (1, 1, 10, width/factor, height/factor), bounded by output shape.
+    out_chunks = (
+        min(src_chunks[0], out_shape[0]),
+        min(src_chunks[1], max(out_shape[1], 1)),
+        min(src_chunks[2], max(out_shape[2], 1)),
+        min(max(1, math.ceil(src_chunks[3] / factor)), max(out_shape[3], 1)),
+        min(max(1, math.ceil(src_chunks[4] / factor)), max(out_shape[4], 1)),
+    )
+
+    dst = zarr.create_array(
+        store=dst_zarr_path,
+        shape=out_shape,
+        chunks=out_chunks,
+        dtype=out_dtype,
+        zarr_format=3,
+        compressors=_get_zarr_compressors(src),
+        fill_value=getattr(src, "fill_value", 0),
+        overwrite=overwrite,
+        config={"write_empty_chunks": True},
+    )
+
+    tasks: list[DownscaleTask] = []
+
+    for ch in range(c):
+        for out_layer, src_layer in enumerate(layer_idx):
+            for out_t0, out_t1 in _iter_chunks(out_shape[2], out_chunks[2]):
+                for out_x0, out_x1 in _iter_chunks(out_shape[3], out_chunks[3]):
+                    for out_y0, out_y1 in _iter_chunks(out_shape[4], out_chunks[4]):
+                        tasks.append(
+                            DownscaleTask(
+                                src_path=src_zarr_path,
+                                dst_path=dst_zarr_path,
+                                factor=int(factor),
+                                channel=int(ch),
+                                out_layer=int(out_layer),
+                                src_layer=int(src_layer),
+                                out_t0=int(out_t0),
+                                out_t1=int(out_t1),
+                                src_timepoints=tuple(map(int, time_idx)),
+                                out_x0=int(out_x0),
+                                out_x1=int(out_x1),
+                                out_y0=int(out_y0),
+                                out_y1=int(out_y1),
+                                roi_x0=int(x0),
+                                roi_x1=int(x1),
+                                roi_y0=int(y0),
+                                roi_y1=int(y1),
+                                out_dtype=str(out_dtype),
+                                cval=float(cval),
+                            )
+                        )
+
+    run_tasks_with_zarr_progress(
+        tasks=tasks,
+        worker=_downscale_worker,
+        zarr_path=dst_zarr_path,
+        poll_interval=poll_interval,
+        max_workers=max_workers,
+        desc=desc,
+    )
+
+    return zarr.open_array(dst_zarr_path, mode="r+")

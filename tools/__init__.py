@@ -6,5 +6,5 @@ from .registration import DoubleCam_Registration, apply_ants_transform
 from .stim import parse_stytra_logs
 from .utils import (add_rectangle_rois_per_layer,
                     rectangle_roi_slices_from_layer)
-from .zarr_handling import (create_doublecam_zarr,
+from .zarr_handling import (create_doublecam_zarr, downscale_zarr_local_mean,
                             run_tasks_with_zarr_progress, worker_doublecam)
