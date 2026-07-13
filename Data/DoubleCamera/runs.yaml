@@ -277,3 +277,127 @@ DoubleCamLCLS_2026-04-08_Run05_JackPlumel:
       cam1_delay: 4.7
       cam1_offset: -1
       mirror_axis: 1
+DoubleCamLCLS_2026-04-03_Run02_KateChuck:
+  run_info:
+    fish: Kate Chuck
+    age: 8
+    exptype: DoubleCamLCLS
+    date: '2026-04-03'
+    run: 2
+    note: standard LC-LS
+    stim: /SSD/LCLS/DoubleCamExps/LCcomp/2026-04-03/Run02/10min_OMR_protocol/260403_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 40.71
+    cycletime: 0.6143
+    duration: 10.4422
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: /SSD/LCLS/DoubleCamExps/LCcomp/2026-04-03/Run02/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 20
+      exp: 0.2
+    CAM2:
+      raw_path: /SSD/LCLS/DoubleCamExps/LScomp/2026-04-03/Run02/Images/rec00001.dcimg
+      mode: External Edge Trigger
+      exp: 15.0
+      cam1_delay: 4.2
+      cam1_offset: -1
+      mirror_axis: 1
+DoubleCamLCLS_2026-04-03_Run03_KateChuck:
+  run_info:
+    fish: Kate Chuck
+    age: 8
+    exptype: DoubleCamLCLS
+    date: '2026-04-03'
+    run: 3
+    note: standard LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-03/Run03/10min_OMR_protocol/260403_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 40.71
+    cycletime: 0.6143
+    duration: 10.4422
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-03/Run03/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 20
+      exp: 0.2
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-03/Run03/Images/rec00001.dcimg
+      mode: External Edge Trigger
+      exp: 15.0
+      cam1_delay: 4.2
+      cam1_offset: -1
+      mirror_axis: 1
+DoubleCamLCLS_2026-04-03_Run05_LucChuck:
+  run_info:
+    fish: Luc Chuck
+    age: 8
+    exptype: DoubleCamLCLS
+    date: '2026-04-03'
+    run: 5
+    note: standard LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-03/Run05/10min_OMR_protocol/260403_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 40.71
+    cycletime: 0.6143
+    duration: 10.4422
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-03/Run05/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 20
+      exp: 0.2
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-03/Run05/Images/rec00002.dcimg
+      mode: External Edge Trigger
+      exp: 15.0
+      cam1_delay: 4.2
+      cam1_offset: -1
+      mirror_axis: 1
+DoubleCamLCLS_2026-04-03_Run06_SamChuck:
+  run_info:
+    fish: Sam Chuck
+    age: 8
+    exptype: DoubleCamLCLS
+    date: '2026-04-03'
+    run: 6
+    note: standard LC-LS
+    stim: ../Data/DoubleCamera/RAW/CAM1/2026-04-03/Run06/10min_OMR_protocol/260403_f0/
+    stim_trials: 3
+  imaging_params:
+    Nframes: 25500
+    Nlayers: 25
+    Ncycles: 1020
+    aquisitionfreq: 40.71
+    cycletime: 0.6143
+    duration: 10.4422
+    pixelsize: 0.39
+    interlayer: 10
+    CAM1:
+      raw_path: ../Data/DoubleCamera/RAW/CAM1/2026-04-03/Run06/Images/rec00001.dcimg
+      mode: Internal Light Sheet
+      nlines: 20
+      exp: 0.2
+    CAM2:
+      raw_path: ../Data/DoubleCamera/RAW/CAM2/2026-04-03/Run06/Images/rec00003.dcimg
+      mode: External Edge Trigger
+      exp: 15.0
+      cam1_delay: 4.2
+      cam1_offset: -1
+      mirror_axis: 1
