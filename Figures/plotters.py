@@ -4,7 +4,7 @@ from matplotlib.colors import LogNorm
 from matplotlib.gridspec import GridSpec
 
 
-def colorbar(mappable, label=""):
+def colorbar(mappable, label="", **kwargs):
     """addapted from https://joseph-long.com/writing/colorbars/"""
     from mpl_toolkits.axes_grid1 import make_axes_locatable
 
@@ -13,7 +13,7 @@ def colorbar(mappable, label=""):
     fig = ax.figure
     divider = make_axes_locatable(ax)
     cax = divider.append_axes("right", size="5%", pad=0.05)
-    cbar = fig.colorbar(mappable, cax=cax, label=label)
+    cbar = fig.colorbar(mappable, cax=cax, label=label, **kwargs)
 
     plt.sca(last_axes)
     return cbar
