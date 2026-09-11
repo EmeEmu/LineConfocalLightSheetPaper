@@ -9,8 +9,8 @@ from .segmentation import (WatershedSegmentation_MultiLayers,
                            construct_propertymap_from_regionprops)
 from .stim import parse_stytra_logs
 from .utils import (add_rectangle_rois_per_layer,
-                    compute_dff_rolling_percentile,
-                    rectangle_roi_slices_from_layer)
+                    compute_dff_rolling_percentile, condensed_to_square,
+                    rectangle_roi_slices_from_layer, square_to_condensed)
 from .zarr_handling import (create_doublecam_zarr, downscale_zarr_local_mean,
                             prepare_rois, run_tasks_with_zarr_progress,
                             worker_doublecam)

@@ -302,3 +302,72 @@ def _resolve_image_layer(
             return layer
 
     raise ValueError("No Image layer found in the viewer.")
+
+
+def square_to_condensed(i, j, n):
+    """
+    Convert square-matrix indices (i, j) to scipy.squareform condensed indices.
+
+    Parameters
+    ----------
+    i, j : array_like of int
+        Row and column indices. Arrays are broadcast together.
+        Both (i, j) and (j, i) map to the same condensed index.
+    n : int
+        Size of the n x n square matrix.
+
+    Returns
+    -------
+    k : ndarray or scalar
+        Condensed-matrix indices.
+
+    Notes
+    -----
+    Diagonal entries (i == j) have no representation in condensed form.
+    """
+    i, j = np.broadcast_arrays(
+        np.asarray(i, dtype=np.int64),
+        np.asarray(j, dtype=np.int64),
+    )
+
+    if np.any((i < 0) | (i >= n) | (j < 0) | (j >= n)):
+        raise IndexError("Square matrix indices out of bounds.")
+
+    if np.any(i == j):
+        raise ValueError("Diagonal entries have no condensed-matrix index.")
+
+    ii = np.minimum(i, j)
+    jj = np.maximum(i, j)
+
+    return ii * (2 * n - ii - 1) // 2 + (jj - ii - 1)
+
+
+def condensed_to_square(k, n):
+    """
+    Convert scipy.squareform condensed indices to upper-triangle (i, j) indices.
+
+    Parameters
+    ----------
+    k : array_like of int
+        Condensed-matrix indices.
+    n : int
+        Size of the corresponding n x n square matrix.
+
+    Returns
+    -------
+    i, j : ndarray or scalar
+        Square-matrix indices, always with i < j.
+    """
+    k = np.asarray(k, dtype=np.int64)
+
+    m = n * (n - 1) // 2
+    if np.any((k < 0) | (k >= m)):
+        raise IndexError("Condensed matrix index out of bounds.")
+
+    row_start = np.arange(n - 1, dtype=np.int64)
+    row_start = row_start * (2 * n - row_start - 1) // 2
+
+    i = np.searchsorted(row_start, k, side="right") - 1
+    j = i + 1 + (k - row_start[i])
+
+    return i, j
