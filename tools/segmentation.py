@@ -557,7 +557,7 @@ def concensus_segmentation(
                     k += 1
                     cores_counter.append((1, 1))
                 else:
-                    cores_counter.append((1, nis))
+                    cores_counter.append((njs, 1))
 
             else:  # n:n correspondence
                 pass
