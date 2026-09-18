@@ -1,0 +1,109 @@
+# default figure size: 89x55mm
+
+# --- Text and fonts ---------------------------------------------------------
+text.usetex: False
+font.family: sans-serif
+font.sans-serif: Arial
+font.size: 6
+
+svg.fonttype: none
+svg.image_inline: True
+
+mathtext.fontset: dejavusans
+mathtext.default: regular
+
+# --- Colour cycle -----------------------------------------------------------
+axes.prop_cycle: cycler('color', ['000000', '0072B2', 'E69F00', 'CC79A7', '56B4E9', '009E73', 'D55E00', '7F7F7F'])
+
+# --- Axes -------------------------------------------------------------------
+axes.titlesize: 7
+axes.titleweight: normal
+axes.titlepad: 3
+axes.labelsize: 6
+axes.labelpad: 2
+axes.linewidth: 0.5
+axes.edgecolor: black
+axes.labelcolor: black
+axes.grid: False
+axes.axisbelow: True
+
+axes.spines.left: True
+axes.spines.bottom: True
+axes.spines.top: False
+axes.spines.right: False
+
+axes.autolimit_mode: data
+axes.xmargin: 0.02
+axes.ymargin: 0.02
+
+axes.formatter.limits: -3, 3
+axes.formatter.use_mathtext: True
+axes.formatter.useoffset: True
+axes.unicode_minus: True
+
+# --- Lines, markers, patches ------------------------------------------------
+lines.linewidth: 0.75
+lines.markersize: 3
+lines.markeredgewidth: 0.5
+
+patch.linewidth: 0.5
+
+errorbar.capsize: 1.5
+
+# --- Ticks ------------------------------------------------------------------
+xtick.labelsize: 5
+xtick.direction: out
+xtick.major.size: 2.5
+xtick.major.width: 0.5
+xtick.major.pad: 2
+xtick.minor.size: 1.5
+xtick.minor.width: 0.5
+xtick.top: False
+
+ytick.labelsize: 5
+ytick.direction: out
+ytick.major.size: 2.5
+ytick.major.width: 0.5
+ytick.major.pad: 2
+ytick.minor.size: 1.5
+ytick.minor.width: 0.5
+ytick.right: False
+
+# --- Legend -----------------------------------------------------------------
+legend.fontsize: 6
+legend.title_fontsize: 6
+legend.frameon: False
+legend.handlelength: 1.4
+legend.handletextpad: 0.4
+legend.labelspacing: 0.3
+legend.borderaxespad: 0.3
+legend.columnspacing: 0.8
+
+# --- Figure -----------------------------------------------------------------
+figure.figsize: 3.50394, 2.16535
+figure.dpi: 100
+figure.frameon: False
+figure.facecolor: white
+figure.edgecolor: white
+figure.constrained_layout.use: True
+figure.titlesize: 7
+figure.titleweight: normal
+
+# --- Saving / SVG -----------------------------------------------------------
+savefig.format: svg
+
+# Resolution used for rasterized artists embedded in vector output.
+savefig.dpi: 300
+
+savefig.transparent: False
+savefig.facecolor: white
+savefig.edgecolor: white
+
+savefig.bbox: standard
+
+# --- Images -----------------------------------------------------------------
+image.aspect: equal
+image.interpolation: none
+image.cmap: inferno
+image.origin: lower
+image.resample: True
