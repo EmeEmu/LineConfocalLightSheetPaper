@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import keyword
+import re
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -583,9 +585,25 @@ def _read_hdf5_dataset_object(
 
 
 def dict_to_namespace(d):
+    def sanitize_key(key):
+        # Replace characters that aren't letters, numbers, or "_" with "_"
+        key = re.sub(r"[^a-zA-Z0-9_]", "_", str(key))
+
+        # Attribute names cannot start with a number
+        if key and key[0].isdigit():
+            key = "_" + key
+
+        # Avoid Python keywords such as "class", "return", etc.
+        if keyword.iskeyword(key):
+            key += "_"
+
+        return key
+
     return SimpleNamespace(
         **{
-            key: dict_to_namespace(value) if isinstance(value, dict) else value
+            sanitize_key(key): dict_to_namespace(value)
+            if isinstance(value, dict)
+            else value
             for key, value in d.items()
         }
     )

@@ -565,3 +565,549 @@ def downscale_zarr_local_mean(
     )
 
     return zarr.open_array(dst_zarr_path, mode="r+")
+
+
+class ROIExtractor:
+    """
+    Efficient activity extractor for one (channel, z) plane.
+
+    Parameters
+    ----------
+    zarrarray : zarr.Array
+        Expected shape:
+            (channel, z, time, spatial_0, spatial_1)
+
+    rois : sequence of skimage.measure.RegionProperties
+        ROIs belonging to this channel/z plane.
+
+    cam : int
+        Channel index.
+
+    z : int
+        Z-plane index.
+
+    dtype : numpy dtype, default np.float32
+        Output/computation dtype.
+
+    verbose : int, default 1
+        0 : no progress bars
+        1 : extraction progress bars
+        2 : preparation + extraction progress bars
+    """
+
+    def __init__(
+        self,
+        zarrarray,
+        rois,
+        cam,
+        z,
+        *,
+        dtype=np.float32,
+        verbose=1,
+    ):
+        self.zarrarray = zarrarray
+        self.rois = rois
+        self.cam = int(cam)
+        self.z = int(z)
+        self.dtype = np.dtype(dtype)
+        self.verbose = int(verbose)
+
+        if zarrarray.ndim != 5:
+            raise ValueError(
+                "Expected zarrarray with dimensions "
+                "(channel, z, time, spatial_0, spatial_1)"
+            )
+
+        self.n_time = zarrarray.shape[2]
+        self.spatial_shape = tuple(zarrarray.shape[-2:])
+        self.n_spatial = int(np.prod(self.spatial_shape))
+
+        # Physical Zarr time chunk size.
+        self.time_chunk = zarrarray.chunks[2]
+
+        self.labels = np.asarray(
+            [roi.label for roi in rois],
+            dtype=np.int64,
+        )
+
+        self._prepare()
+
+    def _prepare(self):
+        """
+        Convert all ROI masks to packed flattened pixel indices and
+        precompute normalized intensity weights.
+        """
+
+        ncols = self.spatial_shape[1]
+
+        indices = []
+        weights = []
+        sizes = []
+        valid_weights = []
+
+        iterator = tqdm(
+            self.rois,
+            desc="Preparing ROIs",
+            unit="ROI",
+            disable=self.verbose < 2,
+        )
+
+        for roi in iterator:
+            # roi.image is the binary ROI mask restricted to its bbox.
+            mask = np.asarray(roi.image)
+
+            if mask.ndim != 2:
+                raise ValueError("This extractor currently expects 2-D ROIs.")
+
+            # Flattened indices inside the ROI bounding box.
+            local_idx = np.flatnonzero(mask)
+
+            bbox_ncols = mask.shape[1]
+
+            rr = local_idx // bbox_ncols
+            cc = local_idx % bbox_ncols
+
+            r0 = roi.slice[0].start
+            c0 = roi.slice[1].start
+
+            # Global flattened indices into the full spatial image.
+            global_idx = ((rr + r0) * ncols + (cc + c0)).astype(np.intp, copy=False)
+
+            indices.append(global_idx)
+            sizes.append(global_idx.size)
+
+            # --------------------------------------------------
+            # Intensity weights
+            # --------------------------------------------------
+
+            intensity = np.asarray(roi.image_intensity)
+
+            w = intensity.ravel()[local_idx].astype(
+                self.dtype,
+                copy=False,
+            )
+
+            # Compute normalization using float64 for robustness.
+            wsum = np.sum(w, dtype=np.float64)
+
+            valid = np.all(np.isfinite(w)) and np.isfinite(wsum) and wsum != 0
+
+            if valid:
+                w = w / wsum
+            else:
+                # Prevent NaNs propagating through the packed
+                # multiplication. Output will be explicitly NaN.
+                w = np.zeros_like(w)
+
+            weights.append(w)
+            valid_weights.append(valid)
+
+        self.sizes = np.asarray(sizes, dtype=np.intp)
+
+        self.offsets = np.empty(
+            len(self.rois) + 1,
+            dtype=np.intp,
+        )
+
+        self.offsets[0] = 0
+        np.cumsum(self.sizes, out=self.offsets[1:])
+
+        if indices:
+            self.pixel_indices = np.concatenate(indices)
+            self.weights = np.concatenate(weights)
+        else:
+            self.pixel_indices = np.empty(0, dtype=np.intp)
+            self.weights = np.empty(0, dtype=self.dtype)
+
+        self.valid_weights = np.asarray(
+            valid_weights,
+            dtype=bool,
+        )
+
+        self.n_pixels = self.pixel_indices.size
+        self.n_rois = len(self.rois)
+
+    # ==========================================================
+    # Time-range handling
+    # ==========================================================
+
+    def _normalize_time_range(self, time_range):
+        """
+        Convert None, slice, or (start, stop) into absolute
+        [start, stop) indices.
+        """
+
+        if time_range is None:
+            return 0, self.n_time
+
+        if isinstance(time_range, slice):
+            start, stop, step = time_range.indices(self.n_time)
+
+            if step != 1:
+                raise ValueError(
+                    "time_range must have step=1. "
+                    "Extract a contiguous range and subsample afterward."
+                )
+
+            return start, stop
+
+        if len(time_range) != 2:
+            raise ValueError(
+                "time_range must be None, a slice, " "or a (start, stop) pair."
+            )
+
+        start, stop = time_range
+
+        start, stop, step = slice(
+            start,
+            stop,
+        ).indices(self.n_time)
+
+        return start, stop
+
+    def _time_blocks(
+        self,
+        time_range=None,
+        *,
+        chunks_per_batch=1,
+    ):
+        """
+        Produce time slices aligned to the physical Zarr chunk
+        boundaries whenever possible.
+        """
+
+        chunks_per_batch = int(chunks_per_batch)
+
+        if chunks_per_batch < 1:
+            raise ValueError("chunks_per_batch must be >= 1")
+
+        start, stop = self._normalize_time_range(time_range)
+
+        if start >= stop:
+            return []
+
+        chunk = self.time_chunk
+
+        blocks = []
+        t0 = start
+
+        while t0 < stop:
+            # Finish on a physical chunk boundary.
+            #
+            # Example for chunk=10, chunks_per_batch=1:
+            #
+            #   requested 13:45
+            #
+            #   13:20
+            #   20:30
+            #   30:40
+            #   40:45
+            #
+            chunk_index = t0 // chunk
+
+            next_boundary = (chunk_index + chunks_per_batch) * chunk
+
+            t1 = min(
+                stop,
+                next_boundary,
+            )
+
+            blocks.append(slice(t0, t1))
+            t0 = t1
+
+        return blocks
+
+    def _get_verbose(self, verbose):
+        return self.verbose if verbose is None else int(verbose)
+
+    # ==========================================================
+    # Low-level packed iterator
+    # ==========================================================
+
+    def _iter_packed_pixels(
+        self,
+        time_range=None,
+        *,
+        chunks_per_batch=1,
+        verbose=None,
+        desc="ROI activity",
+    ):
+        """
+        Yield
+
+            time_slice, packed_pixels
+
+        where packed_pixels has shape
+
+            (n_frames_in_batch, total_number_of_ROI_pixels)
+
+        and pixels belonging to each ROI occupy contiguous columns.
+        """
+
+        verbose = self._get_verbose(verbose)
+
+        blocks = self._time_blocks(
+            time_range,
+            chunks_per_batch=chunks_per_batch,
+        )
+
+        iterator = tqdm(
+            blocks,
+            desc=desc,
+            unit="batch",
+            disable=verbose < 1,
+        )
+
+        for ts in iterator:
+            # This is the expensive Zarr operation.
+            #
+            # Because XY occupies complete Zarr chunks, load the
+            # plane ONCE and use it for every ROI.
+            block = np.asarray(
+                self.zarrarray[
+                    self.cam,
+                    self.z,
+                    ts,
+                    :,
+                    :,
+                ],
+                dtype=self.dtype,
+            )
+
+            flat = block.reshape(
+                block.shape[0],
+                -1,
+            )
+
+            # One NumPy gather for every ROI simultaneously.
+            packed = flat[:, self.pixel_indices]
+
+            yield ts, packed
+
+    # ==========================================================
+    # Weighted activity
+    # ==========================================================
+
+    def iter_weighted_activity(
+        self,
+        time_range=None,
+        *,
+        chunks_per_batch=1,
+        verbose=None,
+    ):
+        """
+        Stream intensity-weighted ROI traces one batch at a time.
+
+        Yields
+        ------
+        time_slice : slice
+            Absolute time indices in the original Zarr array.
+
+        activity : ndarray
+            Shape:
+                (n_rois, n_frames_in_batch)
+        """
+
+        for ts, packed in self._iter_packed_pixels(
+            time_range,
+            chunks_per_batch=chunks_per_batch,
+            verbose=verbose,
+            desc="Weighted ROI activity",
+        ):
+            if self.n_rois == 0:
+                yield ts, np.empty(
+                    (0, packed.shape[0]),
+                    dtype=self.dtype,
+                )
+                continue
+
+            # packed is already a copy produced by advanced
+            # indexing, so modify it in-place.
+            packed *= self.weights[None, :]
+
+            # Pixel columns are grouped ROI-by-ROI:
+            #
+            # ROI 0 | ROI 1 | ROI 2 | ...
+            #
+            # reduceat therefore sums each group without a Python
+            # loop over ROIs.
+            activity = np.add.reduceat(
+                packed,
+                self.offsets[:-1],
+                axis=1,
+            ).T
+
+            activity[~self.valid_weights] = np.nan
+
+            yield ts, activity
+
+    def weighted_activity(
+        self,
+        time_range=None,
+        *,
+        chunks_per_batch=1,
+        verbose=None,
+    ):
+        """
+        Return the complete intensity-weighted temporal traces.
+
+        Returns
+        -------
+        ndarray
+            Shape:
+                (n_rois, n_selected_frames)
+        """
+
+        start, stop = self._normalize_time_range(time_range)
+
+        result = np.empty(
+            (self.n_rois, stop - start),
+            dtype=self.dtype,
+        )
+
+        for ts, activity in self.iter_weighted_activity(
+            time_range,
+            chunks_per_batch=chunks_per_batch,
+            verbose=verbose,
+        ):
+            result[
+                :,
+                ts.start - start : ts.stop - start,
+            ] = activity
+
+        return result
+
+    # ==========================================================
+    # Individual pixel activity
+    # ==========================================================
+
+    def iter_pixel_activity(
+        self,
+        time_range=None,
+        *,
+        chunks_per_batch=1,
+        verbose=None,
+    ):
+        """
+        Stream individual ROI pixel traces.
+
+        Yields
+        ------
+        time_slice : slice
+
+        activity : list of ndarray
+            One array per ROI.
+
+            Each array has shape:
+                (n_frames_in_batch, n_pixels_in_roi)
+
+            Arrays are views into one packed allocation.
+        """
+
+        for ts, packed in self._iter_packed_pixels(
+            time_range,
+            chunks_per_batch=chunks_per_batch,
+            verbose=verbose,
+            desc="ROI pixel activity",
+        ):
+            activity = [
+                packed[
+                    :,
+                    self.offsets[i] : self.offsets[i + 1],
+                ]
+                for i in range(self.n_rois)
+            ]
+
+            yield ts, activity
+
+    def pixel_activity(
+        self,
+        time_range=None,
+        *,
+        chunks_per_batch=1,
+        verbose=None,
+    ):
+        """
+        Return complete individual-pixel temporal activity.
+
+        Returns
+        -------
+        list of ndarray
+            One array per ROI.
+
+            Each array has shape:
+                (n_selected_frames, n_pixels_in_roi)
+
+        Notes
+        -----
+        The returned arrays are views into one contiguous packed
+        allocation.
+        """
+
+        start, stop = self._normalize_time_range(time_range)
+
+        packed_result = np.empty(
+            (
+                stop - start,
+                self.n_pixels,
+            ),
+            dtype=self.dtype,
+        )
+
+        for ts, packed in self._iter_packed_pixels(
+            time_range,
+            chunks_per_batch=chunks_per_batch,
+            verbose=verbose,
+            desc="ROI pixel activity",
+        ):
+            packed_result[ts.start - start : ts.stop - start] = packed
+
+        return [
+            packed_result[
+                :,
+                self.offsets[i] : self.offsets[i + 1],
+            ]
+            for i in range(self.n_rois)
+        ]
+
+    # ==========================================================
+    # Optional coordinate helper
+    # ==========================================================
+
+    def pixel_coords(self, roi_index):
+        """
+        Return the full-image (row, col) coordinates corresponding
+        to the columns returned by pixel_activity() for one ROI.
+        """
+
+        idx = self.pixel_indices[self.offsets[roi_index] : self.offsets[roi_index + 1]]
+
+        return np.column_stack(
+            np.unravel_index(
+                idx,
+                self.spatial_shape,
+            )
+        )
+
+
+def prepare_rois(
+    zarrarray,
+    rois,
+    cam,
+    z,
+    *,
+    dtype=np.float32,
+    verbose=1,
+):
+    """
+    Prepare an ROIExtractor bound to a particular channel/z plane.
+    """
+
+    return ROIExtractor(
+        zarrarray,
+        rois,
+        cam,
+        z,
+        dtype=dtype,
+        verbose=verbose,
+    )
