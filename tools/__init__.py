@@ -3,6 +3,7 @@ from . import drift_correction, io, spatial_deconvolution
 from .brain_contour import shrink_wrap_contour
 from .framegrabbers import DcimgFrameGrabber, DoubleGrabber
 from .registration import DoubleCam_Registration, apply_ants_transform
+from .regression import building_regressors
 from .segmentation import (WatershedSegmentation_MultiLayers,
                            WatershedSegmentation_SingleLayer,
                            concensus_segmentation,
