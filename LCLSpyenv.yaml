@@ -10,6 +10,7 @@ dependencies:
   - annotated-types=0.6.0=py313h06a4308_1
   - antspyx=0.6.3=py313hcd266a6_0
   - anyio=4.12.1=py313h06a4308_0
+  - aom=3.9.1=hac33072_0
   - app-model=0.5.0=pyhd8ed1ab_0
   - appdirs=1.4.4=pyhd3eb1b0_0
   - argon2-cffi=25.1.0=py313h06a4308_0
@@ -26,10 +27,11 @@ dependencies:
   - brotlicffi=1.2.0.0=py313h7354ed3_0
   - bzip2=1.0.8=h5eee18b_6
   - c-ares=1.34.6=hd44998d_0
-  - ca-certificates=2025.12.2=h06a4308_0
+  - ca-certificates=2026.7.22=hbd8a1cb_0
+  - cached-property=2.0.1=py313h06a4308_0
   - cachey=0.2.1=pyh9f0ad1d_0
   - cairo=1.18.4=h44eff21_0
-  - certifi=2026.01.04=py313h06a4308_0
+  - certifi=2026.7.22=pyhd8ed1ab_0
   - cffi=2.0.0=py313h4eded50_1
   - charset-normalizer=3.4.4=py313h06a4308_0
   - click=8.2.1=py313h06a4308_1
@@ -39,6 +41,7 @@ dependencies:
   - cycler=0.12.1=py313h06a4308_0
   - cytoolz=1.1.0=py313h47b2149_1
   - dask-core=2026.1.2=py313h06a4308_0
+  - dav1d=1.2.1=hd590300_0
   - dbus=1.16.2=h5bd4931_0
   - debugpy=1.8.16=py313hbdd6827_1
   - decorator=5.2.1=py313h06a4308_0
@@ -49,6 +52,7 @@ dependencies:
   - eigen=5.0.1=hf04f85b_0
   - executing=2.2.1=py313h06a4308_0
   - expat=2.7.5=h7354ed3_0
+  - ffmpeg=8.0.0=gpl_h1007c2e_505
   - fftw=3.3.10=hbd630f4_0
   - flexcache=0.3=pyhd8ed1ab_1
   - flexparser=0.4=pyhd8ed1ab_1
@@ -62,16 +66,21 @@ dependencies:
   - fonttools=4.62.1=py313h47b2149_0
   - freetype=2.14.3=ha770c72_0
   - freetype-py=2.5.1=py313hd859747_0
+  - fribidi=1.0.16=hb03c661_1
   - fsspec=2026.2.0=py313h7040dfc_0
+  - gdk-pixbuf=2.44.5=h2b0a6b4_0
   - gettext=0.25.1=h92eb808_0
   - gettext-tools=0.25.1=h6a67909_0
   - glib=2.86.3=h617169b_0
   - glib-tools=2.86.3=h9fad118_0
+  - glslang=15.4.0=h7d2aa7d_0
+  - gmp=6.3.0=hfd2156b_3
   - google-crc32c=1.8.0=py313hdc57d26_0
   - graphite2=1.3.14=h295c915_1
   - gst-plugins-base=1.24.11=h651a532_0
   - gstreamer=1.24.11=hc37bda9_0
   - h11=0.16.0=py313h06a4308_1
+  - h5py=3.16.0=nompi_py313h253c126_102
   - harfbuzz=12.3.0=h79d275a_1
   - hdf5=1.14.6=nompi_h19486de_108
   - heapdict=1.0.1=pyhd3eb1b0_0
@@ -82,9 +91,12 @@ dependencies:
   - icu=73.2=h59595ed_0
   - idna=3.11=py313h06a4308_0
   - imageio=2.37.3=py313h7040dfc_0
+  - imageio-ffmpeg=0.6.0=pyhd8ed1ab_0
   - imagesize=1.4.1=py313h06a4308_0
   - importlib-metadata=8.7.1=py313h06a4308_0
   - in-n-out=0.2.1=pyhd8ed1ab_1
+  - intel-gmmlib=22.10.0=hb700be7_0
+  - intel-media-driver=25.3.4=hecca717_0
   - ipykernel=6.31.0=py313h7040dfc_0
   - ipython=9.11.0=py313h06a4308_0
   - ipython_pygments_lexers=1.1.1=py313h06a4308_0
@@ -115,12 +127,16 @@ dependencies:
   - lcms2=2.18=h0c24ade_0
   - ld_impl_linux-64=2.44=h9e0c5a2_3
   - lerc=4.0.0=h6a678d5_0
+  - level-zero=1.29.0=hb700be7_0
+  - libabseil=20250512.1=cxx17_hba17884_0
   - libaec=1.1.6=hb3d0152_0
   - libasprintf=0.25.1=hf2ab22a_0
   - libasprintf-devel=0.25.1=hf2ab22a_0
+  - libass=0.17.4=h96ad9f0_0
   - libbrotlicommon=1.2.0=h32cd6e7_0
   - libbrotlidec=1.2.0=ha2c5f68_0
   - libbrotlienc=1.2.0=h2e96acb_0
+  - libcap=2.78=h084b8d7_1
   - libclang-cpp15=15.0.7=default_h127d8a8_5
   - libclang13=21.1.8=default_hb7eddd9_0
   - libcrc32c=1.1.2=h6a678d5_0
@@ -165,10 +181,25 @@ dependencies:
   - libopenblas=0.3.31=hf7dbefb_0
   - libopengl=1.7.0=h5eee18b_2
   - libopenjpeg=2.5.4=hee96239_1
+  - libopenvino=2025.2.0=hb617929_1
+  - libopenvino-auto-batch-plugin=2025.2.0=hed573e4_1
+  - libopenvino-auto-plugin=2025.2.0=hed573e4_1
+  - libopenvino-hetero-plugin=2025.2.0=hd41364c_1
+  - libopenvino-intel-cpu-plugin=2025.2.0=hb617929_1
+  - libopenvino-intel-gpu-plugin=2025.2.0=hb617929_1
+  - libopenvino-intel-npu-plugin=2025.2.0=hb617929_1
+  - libopenvino-ir-frontend=2025.2.0=hd41364c_1
+  - libopenvino-onnx-frontend=2025.2.0=h1862bb8_1
+  - libopenvino-paddle-frontend=2025.2.0=h1862bb8_1
+  - libopenvino-pytorch-frontend=2025.2.0=hecca717_1
+  - libopenvino-tensorflow-frontend=2025.2.0=h0767aad_1
+  - libopenvino-tensorflow-lite-frontend=2025.2.0=hecca717_1
   - libopus=1.6.1=h9f10d21_0
   - libpciaccess=0.18=h5eee18b_0
   - libpng=1.6.56=h22898a0_0
   - libpq=16.12=hc183893_0
+  - libprotobuf=6.31.1=hfb7daa7_5
+  - librsvg=2.58.4=h49af25d_2
   - libsndfile=1.2.2=ha54c36a_1
   - libsodium=1.0.20=heac8642_0
   - libsqlite=3.52.0=h0c1763c_0
@@ -176,9 +207,16 @@ dependencies:
   - libstdcxx=15.2.0=h39759b7_7
   - libstdcxx-ng=15.2.0=hc03a8fd_7
   - libtiff=4.7.1=h9d88235_1
+  - libudev1=257.13=h084b8d7_1
   - libunistring=1.3=hb25bd0a_0
+  - libunwind=1.6.2=h9c3ff4c_0
+  - liburing=2.9=h84d6215_0
+  - libusb=1.0.29=h73b1eb8_0
   - libuuid=1.41.5=h5eee18b_0
+  - libva=2.22.0=h4f16b4b_2
   - libvorbis=1.3.7=h536e056_1
+  - libvpl=2.15.0=h54a6638_1
+  - libvpx=1.14.1=hac33072_0
   - libwebp-base=1.6.0=hb7bb969_0
   - libxcb=1.17.0=h9b100fa_0
   - libxkbcommon=1.9.1=h69220b7_0
@@ -201,6 +239,7 @@ dependencies:
   - mysql-common=8.3.0=h70512c7_5
   - mysql-libs=8.3.0=ha479ceb_5
   - napari=0.7.0=pyh7979849_1
+  - napari-animation=0.0.9=pyhc04f84c_0
   - napari-base=0.7.0=pyhc364b38_1
   - napari-console=0.1.4=pyhc04f84c_0
   - napari-metadata=0.3.0=pyhc364b38_0
@@ -225,12 +264,16 @@ dependencies:
   - numpy=2.3.5=py313h35d6838_0
   - numpy-base=2.3.5=py313h4bc27c9_0
   - numpydoc=1.10.0=py313h06a4308_0
+  - ocl-icd=2.3.4=hb03c661_1
+  - opencl-headers=2025.06.13=hecca717_0
+  - openh264=2.6.0=h8c49934_2
   - openjpeg=2.5.4=h4e0627c_1
-  - openssl=3.5.5=h1b28b03_0
+  - openssl=3.6.4=h781a0a9_0
   - packaging=25.0=py313h06a4308_1
   - pandas=3.0.1=py313h86c3e14_0
   - pandoc=3.8=h06a4308_0
   - pandocfilters=1.5.1=py313h06a4308_0
+  - pango=1.56.4=hadf4263_0
   - parso=0.8.5=py313h06a4308_0
   - partd=1.4.2=py313h06a4308_0
   - partsegcore-compiled-backend=0.15.14=py313h08cd8bf_1
@@ -250,6 +293,7 @@ dependencies:
   - psygnal=0.15.0=pyhd8ed1ab_0
   - pthread-stubs=0.3=h0ce48e5_1
   - ptyprocess=0.7.0=pyhd3eb1b0_3
+  - pugixml=1.15=h3f63f65_0
   - pulseaudio-client=17.0=hed6b5c4_0
   - pure_eval=0.2.3=py313h06a4308_0
   - pyconify=0.2.1=pyhd8ed1ab_0
@@ -291,11 +335,15 @@ dependencies:
   - scikit-image=0.26.0=py313h7354ed3_0
   - scikit-learn=1.8.0=py313h86c3e14_0
   - scipy=1.15.3=py313he2bc341_1
+  - sdl2=2.32.54=h3f2d84a_0
+  - sdl3=3.2.12=he3e324a_2
   - send2trash=1.8.3=py313h06a4308_0
   - setuptools=80.10.2=py313h06a4308_0
+  - shaderc=2025.3=h3e344bc_1
   - shellingham=1.5.4=py313h06a4308_0
   - sip=6.12.0=py313h7934f7d_0
   - six=1.17.0=py313h06a4308_0
+  - snappy=1.2.2=h03e3b7b_1
   - snowballstemmer=3.0.1=py313h06a4308_0
   - soupsieve=2.5=py313h06a4308_0
   - sphinx=9.1.0=py313h893fd2c_0
@@ -305,10 +353,12 @@ dependencies:
   - sphinxcontrib-jsmath=1.0.1=pyhd3eb1b0_0
   - sphinxcontrib-qthelp=2.0.0=pyhd3eb1b0_1
   - sphinxcontrib-serializinghtml=2.0.0=pyhd3eb1b0_0
+  - spirv-tools=2025.5=hb700be7_0
   - sqlite=3.51.2=h3e8d24a_0
   - stack_data=0.6.3=py313h06a4308_0
   - statsmodels=0.14.6=py313h47b2149_0
   - superqt=0.8.0=pyh9208f05_0
+  - svt-av1=3.1.2=hecca717_0
   - tbb=2022.3.0=h698db13_0
   - terminado=0.18.1=py313h06a4308_1
   - threadpoolctl=3.5.0=py313h7040dfc_1
@@ -327,9 +377,10 @@ dependencies:
   - typing-extensions=4.15.0=py313h06a4308_0
   - typing-inspection=0.4.2=py313h06a4308_0
   - typing_extensions=4.15.0=py313h06a4308_0
-  - tzdata=2026a=he532380_0
   - urllib3=2.6.3=py313h06a4308_0
   - vispy=0.16.1=py313h44c8d7b_0
+  - wayland=1.23.1=h3e06ad9_0
+  - wayland-protocols=1.49=hd8ed1ab_0
   - wcwidth=0.2.14=py313h06a4308_0
   - webcolors=25.10.0=pyhd8ed1ab_0
   - webencodings=0.5.1=py313h06a4308_2
@@ -337,6 +388,8 @@ dependencies:
   - wheel=0.46.3=py313h06a4308_0
   - widgetsnbextension=4.0.14=py313h06a4308_0
   - wrapt=2.0.1=py313h47b2149_0
+  - x264=1!164.3095=h166bdaf_2
+  - x265=3.5=h924138e_3
   - xcb-util=0.4.1=h5eee18b_2
   - xcb-util-image=0.4.0=h5eee18b_2
   - xcb-util-keysyms=0.4.1=h5eee18b_0
@@ -348,11 +401,13 @@ dependencies:
   - xorg-libx11=1.8.12=h9b100fa_1
   - xorg-libxau=1.0.12=h9b100fa_0
   - xorg-libxcomposite=0.4.6=h9b100fa_2
+  - xorg-libxcursor=1.2.3=hb9d3cd8_0
   - xorg-libxdamage=1.1.6=h9b100fa_0
   - xorg-libxdmcp=1.1.5=h9b100fa_0
   - xorg-libxext=1.3.6=h9b100fa_0
   - xorg-libxfixes=6.0.1=h9b100fa_0
   - xorg-libxrender=0.9.12=h9b100fa_0
+  - xorg-libxscrnsaver=1.2.4=hb9d3cd8_0
   - xorg-libxshmfence=1.3.3=h9b100fa_0
   - xorg-libxxf86vm=1.1.6=h9b100fa_0
   - xorg-xf86vidmodeproto=2.3.1=hb9d3cd8_1005
@@ -365,4 +420,67 @@ dependencies:
   - zlib=1.3.2=h25fd6f3_2
   - zlib-ng=2.3.3=hceb46e0_1
   - zstd=1.5.7=h11fc155_0
+  - pip:
+      - 3d-registration==0.5.4
+      - aicspylibczi==3.3.1
+      - aiobotocore==3.8.0
+      - aiohappyeyeballs==2.7.1
+      - aiohttp==3.14.3
+      - aioitertools==0.13.0
+      - aiosignal==1.4.0
+      - arrow==1.4.0
+      - bioio==3.4.0
+      - bioio-base==3.4.0
+      - bioio-czi==2.8.0
+      - bioio-nd2==2.3.0
+      - bioio-ome-tiff==1.4.0
+      - bioio-ome-zarr==3.6.0
+      - botocore==1.43.46
+      - cmake==4.4.0
+      - dcimg==0.6.0.post1
+      - distributed==2026.1.2
+      - elementpath==5.1.3
+      - ensure==1.0.4
+      - fqdn==1.5.1
+      - frozenlist==1.8.0
+      - imagecodecs==2026.6.26
+      - importlib-resources==7.1.0
+      - isoduration==20.11.0
+      - jmespath==1.1.0
+      - jsonpointer==3.1.1
+      - kerchunk==0.2.10
+      - lark==1.3.1
+      - lxml==6.1.1
+      - multidict==6.7.1
+      - napari-file2folder==1.0.2
+      - napari-manual-registration==1.0.1
+      - napari-spatial-correlation-plotter==1.0.1
+      - napari-tapenade-processing==1.0.2
+      - natsort==8.4.0
+      - nd2==0.11.3
+      - ome-types==0.6.3
+      - propcache==0.5.2
+      - pyclesperanto-prototype==0.24.4
+      - pylibczirw==6.1.0
+      - pyopencl==2026.1.2
+      - pytools==2026.1.1
+      - resource-backed-dask-array==0.1.0
+      - rfc3987-syntax==1.1.0
+      - s3fs==2026.2.0
+      - semver==3.0.4
+      - siphash24==1.8
+      - sortedcontainers==2.4.0
+      - tapenade==1.0.2
+      - tblib==3.2.2
+      - transforms3d==0.4.2
+      - tzdata==2026.3
+      - ujson==5.13.0
+      - uri-template==1.3.0
+      - validators==0.35.0
+      - xarray==2026.7.0
+      - xmlschema==4.3.2
+      - xmltodict==1.0.4
+      - xsdata==26.2
+      - yarl==1.24.5
+      - zict==3.0.0
 prefix: /home/matteo/miniforge3/envs/LCLSpyenv
