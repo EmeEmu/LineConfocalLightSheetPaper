@@ -30,3 +30,4 @@ DEPTH_COLORMAP = plt.cm.cool_r
 LC_COLOR = "#0088FF"
 LS_COLOR = "#FF8E05"
 DELTA_COLOR = "k"
+SW_COLORMAP = plt.cm.cool_r
