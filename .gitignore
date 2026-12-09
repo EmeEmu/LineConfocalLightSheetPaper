@@ -1,6 +1,9 @@
 # exclude large data from normal git handling
 *.h5
+*.h5.precp
 *.zarr
+*.copy*
+Data/pooch*
 
 
 
