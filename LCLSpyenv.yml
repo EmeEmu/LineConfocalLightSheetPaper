@@ -1,0 +1,24 @@
+name: LCLSpyenv
+channels:
+  - defaults
+  - conda-forge
+dependencies:
+  - python=3.13.12
+  - napari
+  - jupyter
+  - matplotlib
+  - scipy
+  - tqdm
+  - tifffile
+  - zarr
+  - antspyx
+  - h5py
+  - yaml
+  - scikit-learn
+  - pooch
+  - ca-certificates
+  - certifi
+  - openssl
+  - pip
+  - pip:
+      - dcimg
