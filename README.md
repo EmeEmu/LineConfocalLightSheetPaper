@@ -91,33 +91,249 @@ The local `tools` module does not need to be installed separately, as it is impo
 
 ## Data Dependencies
 
-The experimental recordings consist of simultaneous acquisitions of neuronal activity using two cameras, one configured for LC imaging and the other for conventional LS imaging.
+The experimental recordings consist of simultaneous acquisitions of neuronal activity using two cameras, one configured for Line Confocal (LC) imaging and the other for conventional Light-Sheet (LS) imaging.
 
-The data is available from : (**UPLOAD TO ZENODO AND BIOIMAGE ARCHIVE**). 
+The datasets associated with this article are distributed separately from the source code through public data repositories and are available here : **ADD URLs**
 
-The data is downloaded automaticaly into the `Data/` directory as it is needed, using the package *Pooch* as defined in the file `Data/datadeps.py`.
+Data dependencies are handled automatically using [Pooch](https://www.fatiando.org/pooch/), as configured in [`Data/datadeps.py`](Data/datadeps.py). Data files are downloaded into the `Data/` directory when they are first requested and are subsequently retrieved from the local cache. It is therefore not necessary to download the entire dataset before running the notebooks.
 
-All experimental runs and their acquisition parameters are described in: `Data/raw/runs.yaml`. These include the identity and age of the fish, acquisition frequency, number and spacing of imaging planes, pixel size, exposure times, confocal slit width, camera synchronization parameters.
+### Organization of the datasets
 
-### Raw and processed datasets
+The data are divided into three categories, each associated with a separate Pooch registry:
 
-The raw `.dcimg` files from the cameras are not included in the dataset. Instead, we provide `.zarr.zip` files containing the compressed/chunked recordings, spatially aligned, and drift-corrected, as described down bellow in **ADD INTERNAL LINK TO SECTION**. These Zarr datasets contain the recordings from both cameras, organized along five dimensions: camera, imaging plane, time, and the two spatial dimensions.
+| Dataset | Local directory | Content |
+|---|---|---|
+| Raw recordings | `Data/poochRaws/` | Spatially aligned and drift-corrected recordings (`.zarr.zip`) and experimental metadata (`runs.yaml`). |
+| Preprocessed data | `Data/poochPreprocessed/` | Experimental metadata, preprocessing parameters, neuronal segmentations, activity traces, and pairwise metrics (`.h5`). |
+| Precomputed analyses | `Data/poochPrecomputes/` | Quantities computed for the generation of the figures (`.h5.precp`). |
 
-We also provide `.h5` files containing the pre-processed data, including: experimental metadata, preprocessing parameters, segmentation maps, neuronal activity, pairwise metrics, and visual stimulation protocols. These are computed as described in **ADD INTERNAL LINK TO SECTION**.
+All experimental runs and their acquisition parameters are described in the `runs.yaml` file. These include the identity and age of the fish, acquisition frequency, number and spacing of imaging planes, pixel size, exposure times, confocal slit width, and camera synchronization parameters.
 
-### Accessing processed data
+#### Raw recordings
 
-The methods provided in `tools/io.py` are used throughout the repository to read and write HDF5 files.
+The original `.dcimg` files acquired by the cameras are not included in the distributed dataset. Instead, we provide compressed and chunked Zarr arrays (`.zarr.zip`) containing the recordings from both cameras, spatially aligned and drift-corrected as described in [Registration and drift correction](#1-registration-and-drift-correction).
 
-**ADD EXAMPLE OF HOW TO GET PATHS AND LOAD RECORDINGS USING DATADEPS.PY, AND HOW TO READ AND WRITE TO THE HDF5 FILES USING IO.PY**
+The recordings are organized as five-dimensional arrays with the following dimensions:
 
-Zarr datasets allow for the loading of individual imaging planes or subsets of the recordings without loading the entire dataset into memory.
+```text
+(camera, imaging plane, time, x, y)
+```
 
-### Precomputed analyses
+The first dimension identifies the imaging modality:
 
-Figure notebooks separate the computation of the relevant quantities from the generation of figures.
+- `0`: Line Confocal (LC) microscopy.
+- `1`: conventional Light-Sheet (LS) microscopy.
 
-Precomputed quantities are stored in `Data/poochPrecomputes/` as HDF5 files with the extension `.h5.precp`.
+The Zarr format allows individual imaging planes, time points, or spatial regions to be accessed without loading the entire recording into memory.
+
+#### Preprocessed data
+
+For each experimental run, an HDF5 file (`.h5`) contains the experimental metadata and the quantities computed during [preprocessing](#preprocessing-recordings), including:
+
+- Experimental and imaging parameters.
+- Spatial registration and drift correction parameters.
+- Maximum-intensity projections and neuronal segmentation maps.
+- Neuronal coordinates and fluorescence time traces.
+- Neuronal ΔF/F traces.
+- Pairwise distances and correlations between neurons.
+- Visual stimulation protocols, when applicable.
+
+These files allow most neuronal analyses to be performed without downloading the corresponding imaging recordings.
+
+#### Precomputed analyses
+
+The figure notebooks separate the computation of the relevant quantities from the generation of the figures themselves.
+
+The results of these computations are distributed as HDF5 files with the extension `.h5.precp`. These files allow the plotting sections of the notebooks to be executed without repeating computationally expensive analyses.
+
+### Retrieving data
+
+The following functions, defined in [`Data/datadeps.py`](Data/datadeps.py), provide access to the three categories of data:
+
+| Function | Description |
+|---|---|
+| `datapath_raws(filename)` | Retrieve the local path to a raw recording or metadata file. |
+| `datapath_preprocessed(filename)` | Retrieve the local path to a preprocessed HDF5 file. |
+| `datapath_precomputes(filename)` | Retrieve the local path to a precomputed analysis file. |
+| `load_raw(filename)` | Retrieve and open a Zarr recording in read-only mode. |
+
+The first three functions return the local path to the requested file, downloading it if necessary.
+
+For example, from the root directory of the repository:
+
+```python
+from Data.datadeps import (
+    datapath_raws,
+    datapath_preprocessed,
+    datapath_precomputes,
+    load_raw,
+)
+```
+
+The list of available experimental runs and their acquisition parameters can be retrieved as follows:
+
+```python
+import yaml
+
+with open(datapath_raws("runs.yaml"), "r") as f:
+    runs = yaml.safe_load(f)
+
+print(list(runs.keys()))
+```
+
+Each experimental run is identified by a unique name, which is shared by the corresponding Zarr and HDF5 files.
+
+```python
+runname = "DoubleCamLCLS_2026-04-08_Run01_LorainePlumel"
+
+raw_path = datapath_raws(f"{runname}.zarr.zip")
+run_path = datapath_preprocessed(f"{runname}.h5")
+```
+
+Similarly, the path to the precomputed quantities associated with a figure can be retrieved using:
+
+```python
+precompute_path = datapath_precomputes(
+    "Fig_Correlations.h5.precp"
+)
+```
+
+### Accessing imaging recordings
+
+The `load_raw` function handles both the retrieval of the corresponding `.zarr.zip` file and the opening of the Zarr array.
+
+```python
+hstack = load_raw(f"{runname}.zarr.zip")
+
+hstack.info # to get detailed info about the array
+```
+
+The returned object is a Zarr array, which can be indexed similarly to a NumPy array. Only the chunks required by the requested selection are read from disk.
+
+```python
+# One image, acquired simultaneously with both modalities
+images = hstack[:, 10, 100, :, :]
+
+# First 100 time points of one imaging plane, in LC
+stack = hstack[0, 10, :100, :, :]
+
+# Fluorescence time traces of a small region, in both modalities
+roi = hstack[:, 10, :, 100:150, 100:150]
+```
+
+Opening a Zarr array does not load the entire recording into memory. However, indexing the array returns the requested data as a NumPy array, so care should be taken when selecting large portions of the recording.
+
+### Reading and writing HDF5 files
+
+Throughout the repository, HDF5 files are used to store experimental parameters and numerical quantities in a hierarchical structure.
+
+The module [`tools/io.py`](tools/io.py) provides a set of convenience functions for reading and writing these files.
+
+```python
+from tools import io
+```
+
+#### Reading individual datasets
+
+Individual datasets can be accessed by specifying their internal HDF5 path.
+
+```python
+runname = "DoubleCamLCLS_2026-04-08_Run01_LorainePlumel"
+run_path = datapath_preprocessed(f"{runname}.h5")
+
+pixelsize = io.read_hdf5_dataset(
+    run_path, "/imaging_params/pixelsize"
+)
+
+dff_LC = io.read_hdf5_dataset(
+    run_path, "/Brain/Postprocessed/dff_LC"
+)
+
+dff_LS = io.read_hdf5_dataset(
+    run_path, "/Brain/Postprocessed/dff_LS"
+)
+```
+
+Depending on the stored data, the returned objects are Python scalars, strings, or NumPy arrays.
+
+#### Reading groups
+
+Entire HDF5 groups can be recursively loaded as nested Python dictionaries.
+
+```python
+params = io.read_hdf5_group(
+    run_path, "/imaging_params"
+)
+
+print(params["pixelsize"])
+print(params["CAM1"]["nlines"])
+```
+
+For convenience, these dictionaries can also be converted into nested namespaces, allowing their contents to be accessed using attribute notation.
+
+```python
+params = io.dict_to_namespace(
+    io.read_hdf5_group(run_path, "/imaging_params")
+)
+
+print(params.pixelsize)
+print(params.CAM1.nlines)
+```
+
+This convention is used extensively throughout the notebooks.
+
+Note that `read_hdf5_group` recursively loads all datasets contained in the requested group into memory, which can be several GiB.
+
+#### Writing data
+
+The `dump_dict_to_hdf5_path` function allows Python dictionaries to be stored at a given location within an HDF5 file. Nested dictionaries are recursively converted into HDF5 groups, while their leaf values are stored as datasets.
+
+For example, to compute and store the mean neuronal activity:
+
+```python
+results = {
+    "LC": {
+        "mean_dff": np.mean(dff_LC, axis=1),
+    },
+    "LS": {
+        "mean_dff": np.mean(dff_LS, axis=1),
+    },
+    "n_neurons": dff_LC.shape[0],
+}
+
+out_path = Path("Data/folder/example.h5")
+
+io.dump_dict_to_hdf5_path(
+    out_path,
+    results,
+    "/MeanActivity",
+    overwrite=False,
+)
+```
+
+This produces the following HDF5 structure:
+
+```text
+example.h5
+└── MeanActivity/
+    ├── LC/
+    │   └── mean_dff
+    ├── LS/
+    │   └── mean_dff
+    └── n_neurons
+```
+
+The stored quantities can subsequently be retrieved using the same reading functions:
+
+```python
+results = io.dict_to_namespace(
+    io.read_hdf5_group(out_path, "/MeanActivity")
+)
+
+print(results.LC.mean_dff)
+```
+
+By default, the writing functions raise an error when attempting to replace an existing dataset. Setting `overwrite=True` explicitly allows conflicting datasets to be replaced.
 
 ## Preprocessing Recordings
 
@@ -169,12 +385,130 @@ This notebook computes the quantities used for the subsequent single-neuron and 
 
 These quantities are computed for the two imaging modalities and stored in the HDF5 file.
 
-Pairwise quantities can require substantial amounts of RAM and disk space due to the large number of neurons in whole-brain recordings. Hence they are stored for future use as condensed matrices, trading computing time for disk space.
+Pairwise quantities can require substantial amounts of RAM and disk space due to the large number of neurons in whole-brain recordings. Hence they are stored for future use as condensed matrices, avoiding repeated computations at the cost of additional disk space.
 
 ### 4. Final layout of the HDF5 file
 
-After preprocessing, the `.h5` files are organized as follows:
-**THE TREE-LIKE ORGANIZATION OF THE HDF5 FILES**
+After preprocessing, all experimental metadata, preprocessing parameters, and extracted neuronal quantities associated with a given experimental run are stored in a single HDF5 file.
+
+The file is organized hierarchically as follows:
+
+```text
+<runname>.h5
+│
+├── run_info/
+│   ├── fish
+│   ├── age
+│   ├── exptype
+│   ├── date
+│   ├── run
+│   ├── note
+│   ├── stim
+│   └── stim_trials
+│
+├── imaging_params/
+│   ├── Nframes
+│   ├── Nlayers
+│   ├── Ncycles
+│   ├── aquisitionfreq
+│   ├── cycletime
+│   ├── duration
+│   ├── pixelsize
+│   ├── interlayer
+│   ├── CAM1/
+│   │   ├── raw_path
+│   │   ├── mode
+│   │   ├── nlines
+│   │   └── exp
+│   └── CAM2/
+│       ├── raw_path
+│       ├── mode
+│       ├── exp
+│       ├── cam1_delay
+│       ├── cam1_offset
+│       └── mirror_axis
+│
+├── Brain/
+│   │
+│   ├── DoubleStack/
+│   │   ├── path
+│   │   └── shape
+│   │
+│   ├── Preprocessing/
+│   │   ├── drift
+│   │   ├── z_order
+│   │   ├── drift_base_transform/
+│   │   ├── registration_z=0/
+│   │   ├── registration_z=1/
+│   │   ├── ...
+│   │   │
+│   │   ├── segmentation_z=0/
+│   │   │   ├── maxproj_LC
+│   │   │   ├── maxproj_LS
+│   │   │   ├── segmap_LC
+│   │   │   ├── segmap_LS
+│   │   │   ├── Ft_LC
+│   │   │   ├── Ft_LS
+│   │   │   ├── com_LC
+│   │   │   └── com_LS
+│   │   ├── segmentation_z=1/
+│   │   ├── ...
+│   │   │
+│   └── Postprocessed/
+│       ├── n_neur
+│       ├── com_LC
+│       ├── com_LS
+│       ├── dff_LC
+│       ├── dff_LS
+│       ├── corr_LC
+│       ├── corr_LS
+│       ├── dist_LC
+│       └── dist_LS
+│
+└── Stim/
+    ├── name
+    ├── time
+    ├── vel_x
+    ├── vel_y
+    ├── dark
+    ├── N_trials
+    └── len_trials
+```
+
+#### Experimental and imaging parameters
+
+The `run_info/` and `imaging_params/` groups contain the information required to identify the experimental run and interpret the acquired recordings, including their spatial and temporal sampling.
+
+#### Image preprocessing
+
+The `Brain/Preprocessing/` group contains the spatial transformations used for registration and drift correction, as well as the results of neuronal segmentation and signal extraction.
+
+The registration and segmentation parameters are organized separately for each imaging plane, indexed by `z`. Each `segmentation_z=<z>/` group contains the maximum-intensity projections, segmentation maps, extracted fluorescence traces (`Ft`), and neuronal centers of mass (`com`), for both imaging modalities. Similarly, each `registration_z=<z>/` group contains the ANTs forward transform to morphologicaly register the LS recording to the LC recording (under the 'compose' format provided by ANTspy).
+
+The drift of the fish under the microscope is computed as a single 2D (x and y) drift applied to every imaging planes. This drift is stored as a reference affine ANTs transform (`drift_base_transform/`) and the XY translation values for each time point (`drift`). \\
+
+
+The `Brain/DoubleStack/` group contains information about the associated Zarr recording. The path stored in this group corresponds to the original preprocessing environment, distributed recordings should instead be accessed using `load_raw()`.
+
+#### Whole-brain neuronal data
+
+The `Brain/Postprocessed/` group contains the quantities used for whole-brain neuronal analyses.
+
+With `N` the total number of segmented neurons and `T` the number of time points.
+
+| Dataset | Shape | Description |
+|---|---|---|
+| `n_neur` | Scalar | Total number of segmented neurons. |
+| `com_LC`, `com_LS` | `(N, 3)` | Three-dimensional neuronal coordinates. |
+| `dff_LC`, `dff_LS` | `(N, T)` | Neuronal ΔF/F time traces. |
+| `corr_LC`, `corr_LS` | `(N(N-1)/2,)` | Pairwise Pearson correlation coefficients. |
+| `dist_LC`, `dist_LS` | `(N(N-1)/2,)` | Pairwise Euclidean distances between neurons. |
+
+Pairwise quantities are stored as condensed distance matrices, following the convention used by [`scipy.spatial.distance.squareform`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.squareform.html). Only the upper triangular part of the corresponding symmetric matrix, excluding its diagonal, is stored.
+
+#### Visual stimulation
+
+The `Stim/` group contains the visual stimulation protocol extracted from the Stytra logs, including the temporal evolution of the stimulus velocity along both spatial axes, periods of darkness, and information about repeated stimulation trials.
 
 ## Recomputing Figures and Movies
 
@@ -257,12 +591,23 @@ Additional utilities specific to figure generation are provided in `Figures/`:
 - `fig.mplstyle`: Matplotlib style.
 
 ## System Requirements
-**ADD REQUIRED SPECS**
+
+The code was developed using Python 3.13. The complete Python environment is provided in `LCLSpyenv.yml`.
+
+The computational requirements depend on the intended use of the repository:
+
+- **Reproducing figures from precomputed quantities:** Most figures can be reproduced on a standard personal computer without downloading the full imaging recordings or recomputing the neuronal analyses.
+- **Recomputing neuronal analyses:** Analyses involving whole-brain neuronal activity, and particularly pairwise neuronal quantities, can require substantial amounts of RAM and computation time.
+- **Processing imaging recordings:** Image registration, drift correction, neuronal segmentation, and signal extraction require additional computation time and disk space to accommodate the imaging datasets and intermediate results.
+
+Movie generation additionally requires a working installation of [FFmpeg](https://ffmpeg.org/), available from the system's command line.
 
 ## License
 
-**ADD LICENSE**
+The source code of this repository is distributed under the GNU General Public License, version 3 (GPL-3.0). See the [LICENSE](LICENSE) file for details.
 
 ## Citation
+
+If you use the code or data provided in this repository in your research, please cite the associated publication and the corresponding data repositories.
 
 **ADD CITATION FILE**
