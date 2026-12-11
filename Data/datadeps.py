@@ -14,6 +14,10 @@ RAWS = pooch.create(
         "DoubleCamLCLS_2026-04-08_Run03_LorainePlumel.zarr.zip": None,
         "DoubleCamLCLS_2026-04-08_Run04_LorainePlumel.zarr.zip": None,
         "DoubleCamLCLS_2026-04-08_Run05_LorainePlumel.zarr.zip": None,
+        "DoubleCamLCLS_2026-04-03_Run02_KateChuck.zarr.zip": None,
+        "DoubleCamLCLS_2026-04-03_Run03_KateChuck.zarr.zip": None,
+        "DoubleCamLCLS_2026-04-03_Run05_LucChuck.zarr.zip": None,
+        "DoubleCamLCLS_2026-04-03_Run06_SamChuck.zarr.zip": None, # bad recording
         "runs.yaml": "md5:f6b86cba1a250ec435db6fa9f645ff42",
     },
     allow_updates=False,
@@ -28,6 +32,10 @@ PREPROCESSEDS = pooch.create(
         "DoubleCamLCLS_2026-04-08_Run03_LorainePlumel.h5": None,
         "DoubleCamLCLS_2026-04-08_Run04_LorainePlumel.h5": None,
         "DoubleCamLCLS_2026-04-08_Run05_LorainePlumel.h5": None,
+        "DoubleCamLCLS_2026-04-03_Run02_KateChuck.h5": None,
+        "DoubleCamLCLS_2026-04-03_Run03_KateChuck.h5": None,
+        "DoubleCamLCLS_2026-04-03_Run05_LucChuck.h5": None,
+        "DoubleCamLCLS_2026-04-03_Run06_SamChuck.h5": None, # bad recording
     },
     allow_updates=False,
 )
