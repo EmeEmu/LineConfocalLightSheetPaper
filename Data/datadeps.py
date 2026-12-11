@@ -44,9 +44,9 @@ PRECOMPUTES = pooch.create(
     path=data_home.joinpath("poochPrecomputes"),
     base_url="http://0.0.0.0:9000/precomputes",
     registry={
-        "Fig_Correlations.h5.precp": "md5:08300bfe2226b72623e0b8d280aabafb",
+        "Fig_Correlations.h5.precp": "md5:9df218e326b13a1dc610a5b6aa15f7f4",
         "Fig_Applications.h5.precp": "md5:71ee777d932282190e767e3008ce8b82",
-        "Fig_Structural.h5.precp"  : "md5:c36111ed9bb57f2af7346913763b170f",
+        "Fig_Structural.h5.precp"  : "md5:c81389f3df72e45e76ca15cb89ec485c",
     },
     allow_updates=False,
 )
